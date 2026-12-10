@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="NYC RoomIntel — Spatial 3D intelligence and FastAPI machine learning studio for predicting New York City Airbnb room types.">
+  <title>NYC RoomIntel | Spatial 3D Room Intelligence</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
+
+  <!-- Scroll progress indicator -->
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Live polite/assertive status announcer -->
+  <div id="a11y-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="#overview" class="brand" data-nav="overview">
+        <span class="brand-cube" aria-hidden="true">
+          <span class="cube-face cube-front"></span>
+          <span class="cube-face cube-top"></span>
+          <span class="cube-face cube-side"></span>
+        </span>
+        <span class="brand-text">
+          <strong>NYC RoomIntel</strong>
+          <small>Spatial ML Observatory</small>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <ul class="nav-list" role="list">
+          <li><button type="button" class="nav-link is-active" data-nav="overview" aria-current="page">01 Spatial Overview</button></li>
+          <li><button type="button" class="nav-link" data-nav="studio">02 AI Studio</button></li>
+          <li><button type="button" class="nav-link" data-nav="boroughs">03 Borough Atlas</button></li>
+          <li><button type="button" class="nav-link" data-nav="architecture">04 ML Pipeline</button></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="api-status-btn" class="status-pill" aria-haspopup="dialog" aria-controls="api-settings-dialog">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="api-status-label">Checking API…</span>
+        </button>
+
+        <a href="https://github.com/priyam-10/NYC-RoomIntel" target="_blank" rel="noopener noreferrer" class="github-cta">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+
+      <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-drawer" class="mobile-drawer" hidden>
+    <nav aria-label="Mobile Navigation">
+      <ul role="list">
+        <li><button type="button" class="nav-link is-active" data-nav="overview">01 Spatial Overview</button></li>
+        <li><button type="button" class="nav-link" data-nav="studio">02 AI Studio</button></li>
+        <li><button type="button" class="nav-link" data-nav="boroughs">03 Borough Atlas</button></li>
+        <li><button type="button" class="nav-link" data-nav="architecture">04 ML Pipeline</button></li>
+      </ul>
+      <div class="mobile-drawer-links">
+        <a href="https://github.com/priyam-10/NYC-RoomIntel" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">View GitHub Repository</a>
+        <a href="https://github.com/priyam-10/NYC-RoomIntel/blob/main/model/Model_Pipeline.pkl" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Model_Pipeline.pkl</a>
+      </div>
+    </nav>
+  </div>
+
+  <main id="main-content">
+    <!-- =========================================================
+         VIEW 1: SPATIAL OVERVIEW + 3D NYC SKYLINE STAGE
+         ========================================================= -->
+    <section id="view-overview" class="app-view is-active" aria-labelledby="main-heading">
+      <!-- Interactive 3D Hero Stage -->
+      <div class="hero-stage heavy-component">
+        <div class="hero-backdrop-photo" aria-hidden="true">
+          <img src="assets/images/hero-manhattan-dusk.jpg" alt="" fetchpriority="high" decoding="async">
+        </div>
+        <canvas id="nyc-skyline-canvas" class="webgl-canvas" aria-label="Interactive 3D New York City Skyline showing five borough clusters"></canvas>
+
+        <div class="hero-overlay">
+          <div class="hero-copy">
+            <p class="eyebrow">
+              <span class="pulse-badge" aria-hidden="true"></span>
+              FastAPI + Scikit-Learn Random Forest Pipeline
+            </p>
+            <h1 id="main-heading" tabindex="-1" class="hero-title">
+              Decoding New York’s
+              <em class="serif-accent gradient-text">Spatial Room Intelligence</em>
+            </h1>
+            <p class="hero-lead">
+              Explore all five boroughs in real-time 3D WebGL, inspect geospatial pricing patterns, and classify any NYC listing into <strong>Entire home/apt</strong>, <strong>Private room</strong>, or <strong>Shared room</strong> via live FastAPI inference.
+            </p>
+
+            <div class="hero-cta-row">
+              <button type="button" class="btn btn-primary btn-glow" data-nav="studio">
+                <span>Launch AI Classifier Studio</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M13 5l7 7-7 7"></path>
+                </svg>
+              </button>
+              <button type="button" class="btn btn-glass" data-nav="boroughs">
+                <span>Explore 5 Boroughs</span>
+              </button>
+              <a href="https://github.com/priyam-10/NYC-RoomIntel" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+                <span>GitHub Repo</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Floating 3D Telemetry & Borough Fly-To Dock -->
+          <aside class="borough-dock" aria-label="3D Skyline Camera Controls">
+            <div class="dock-header">
+              <div>
+                <span class="dock-kicker">3D Camera Target</span>
+                <strong id="hero-active-borough">All 5 NYC Boroughs</strong>
+              </div>
+              <span class="coord-chip" id="hero-coord-readout">40.7128° N, -74.0060° W</span>
+            </div>
+
+            <div class="dock-borough-pills" role="group" aria-label="Fly 3D camera to borough">
+              <button type="button" class="borough-pill is-active" data-fly-borough="overview">NYC Overview</button>
+              <button type="button" class="borough-pill" data-fly-borough="Manhattan">Manhattan</button>
+              <button type="button" class="borough-pill" data-fly-borough="Brooklyn">Brooklyn</button>
+              <button type="button" class="borough-pill" data-fly-borough="Queens">Queens</button>
+              <button type="button" class="borough-pill" data-fly-borough="Bronx">Bronx</button>
+              <button type="button" class="borough-pill" data-fly-borough="Staten Island">Staten Island</button>
+            </div>
+
+            <div class="dock-metrics" id="hero-borough-metrics">
+              <div class="metric-cell">
+                <span>Median Nightly</span>
+                <strong id="dock-price">$165</strong>
+              </div>
+              <div class="metric-cell">
+                <span>Dominant Class</span>
+                <strong id="dock-dominant">Entire home/apt</strong>
+              </div>
+              <div class="metric-cell">
+                <span>Drag / Scroll</span>
+                <strong>360° Orbit Active</strong>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Animated Telemetry Strip -->
+      <div class="telemetry-strip scroll-reveal">
+        <div class="telemetry-grid">
+          <article class="telemetry-card">
+            <span class="telemetry-num" data-count-to="10">10</span>
+            <h3>Feature Dimensions</h3>
+            <p>Geospatial coordinates, nightly pricing, stay minimums, review velocity &amp; host portfolio density.</p>
+          </article>
+          <article class="telemetry-card">
+            <span class="telemetry-num" data-count-to="5">5</span>
+            <h3>NYC Borough Clusters</h3>
+            <p>Manhattan, Brooklyn, Queens, Bronx &amp; Staten Island encoded via ColumnTransformer.</p>
+          </article>
+          <article class="telemetry-card">
+            <span class="telemetry-num" data-count-to="3">3</span>
+            <h3>Room Archetypes</h3>
+            <p>Balanced Random Forest multi-class probabilities across Entire, Private, and Shared spaces.</p>
+          </article>
+          <article class="telemetry-card">
+            <span class="telemetry-num">Live</span>
+            <h3>FastAPI Inference</h3>
+            <p>Validated with Pydantic v2 &amp; served via <code>POST /predict</code> from <code>Model_Pipeline.pkl</code>.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Editorial Room Type Archetypes with Real Photography & 3D Tilt -->
+      <div class="section-shell">
+        <div class="section-header scroll-reveal">
+          <span class="section-kicker">Classification Targets</span>
+          <h2>Three Distinct NYC Architectural Realities</h2>
+          <p>Hover any card for depth tilt or click to load a calibrated sample into the AI Classifier Studio.</p>
+        </div>
+
+        <div class="archetype-grid">
+          <article class="archetype-card tilt-card scroll-reveal" data-preset="soho-loft">
+            <div class="card-media">
+              <img src="assets/images/room-entire-apt.jpg" alt="Sunlit New York apartment living room with brick walls and hardwood floors" loading="lazy" decoding="async">
+              <span class="card-badge badge-entire">Class 01 · Entire home/apt</span>
+            </div>
+            <div class="card-body">
+              <h3>Entire Home / Apartment</h3>
+              <p>Higher nightly rates ($180–$450+), multi-night minimum stays, and concentrated clusters across Manhattan and Brownstone Brooklyn.</p>
+              <dl class="mini-specs">
+                <div><dt>Typical Price</dt><dd>$215 / night</dd></div>
+                <div><dt>Min Nights</dt><dd>3 – 30 nights</dd></div>
+              </dl>
+              <button type="button" class="card-action" data-load-preset="soho-loft">
+                Simulate Entire Loft in Studio →
+              </button>
+            </div>
+          </article>
+
+          <article class="archetype-card tilt-card scroll-reveal" data-preset="brooklyn-suite">
+            <div class="card-media">
+              <img src="assets/images/room-private-suite.jpg" alt="Private suite bedroom interior with warm brass bedside lamp lighting" loading="lazy" decoding="async">
+              <span class="card-badge badge-private">Class 02 · Private room</span>
+            </div>
+            <div class="card-body">
+              <h3>Private Room Suite</h3>
+              <p>Moderate nightly pricing ($65–$135), higher review cadence, and strong presence in Williamsburg, Astoria, Harlem, and Crown Heights.</p>
+              <dl class="mini-specs">
+                <div><dt>Typical Price</dt><dd>$89 / night</dd></div>
+                <div><dt>Reviews/mo</dt><dd>2.4 / month</dd></div>
+              </dl>
+              <button type="button" class="card-action" data-load-preset="brooklyn-suite">
+                Simulate Private Suite in Studio →
+              </button>
+            </div>
+          </article>
+
+          <article class="archetype-card tilt-card scroll-reveal" data-preset="east-village-shared">
+            <div class="card-media">
+              <img src="assets/images/shared-loft.jpg" alt="Modern East Village shared loft space with slatted oak dividers and warm pendant lights" loading="lazy" decoding="async">
+              <span class="card-badge badge-shared">Class 03 · Shared room</span>
+            </div>
+            <div class="card-body">
+              <h3>Shared Room Loft</h3>
+              <p>Accessible nightly rates ($30–$65), high multi-listing host counts, short 1–2 night stays, and high year-round availability.</p>
+              <dl class="mini-specs">
+                <div><dt>Typical Price</dt><dd>$45 / night</dd></div>
+                <div><dt>Availability</dt><dd>290+ days/yr</dd></div>
+              </dl>
+              <button type="button" class="card-action" data-load-preset="east-village-shared">
+                Simulate Shared Loft in Studio →
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: AI ROOM CLASSIFIER STUDIO
+         ========================================================= -->
+    <section id="view-studio" class="app-view" aria-labelledby="studio-heading" hidden>
+      <div class="section-shell studio-shell">
+        <div class="studio-topbar">
+          <div>
+            <span class="section-kicker">Interactive ML Inference Workbench</span>
+            <h2 id="studio-heading" tabindex="-1">AI Room Classifier Studio</h2>
+          </div>
+
+          <div class="preset-ribbon" role="group" aria-label="Quick NYC listing presets">
+            <span class="ribbon-label">Presets:</span>
+            <button type="button" class="preset-chip is-active" data-preset-btn="soho-loft">SoHo Loft</button>
+            <button type="button" class="preset-chip" data-preset-btn="brooklyn-suite">Williamsburg Room</button>
+            <button type="button" class="preset-chip" data-preset-btn="east-village-shared">East Village Shared</button>
+            <button type="button" class="preset-chip" data-preset-btn="astoria-private">Astoria Suite</button>
+            <button type="button" class="preset-chip" data-preset-btn="midtown-penthouse">Midtown Penthouse</button>
+          </div>
+        </div>
+
+        <div class="studio-grid">
+          <!-- Left: Feature Composer Form -->
+          <form id="predict-form" class="studio-form glass-panel" novalidate aria-labelledby="studio-heading">
+            <!-- Section A: Location & Interactive Coordinate Picker -->
+            <fieldset class="form-fieldset">
+              <legend>01 · Geospatial Location &amp; Borough</legend>
+
+              <div class="field-row-2">
+                <div class="field-group">
+                  <label for="neighbourhood_group">Borough (<code>neighbourhood_group</code>)</label>
+                  <select id="neighbourhood_group" name="neighbourhood_group" required>
+                    <option value="Manhattan">Manhattan</option>
+                    <option value="Brooklyn">Brooklyn</option>
+                    <option value="Queens">Queens</option>
+                    <option value="Bronx">Bronx</option>
+                    <option value="Staten Island">Staten Island</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="neighbourhood">Neighbourhood (<code>neighbourhood</code>)</label>
+                  <input type="text" id="neighbourhood" name="neighbourhood" list="neighbourhood-options" required minlength="1" value="SoHo" autocomplete="off" spellcheck="false" aria-describedby="neighbourhood-err">
+                  <datalist id="neighbourhood-options"></datalist>
+                  <span id="neighbourhood-err" class="field-error" role="alert"></span>
+                </div>
+              </div>
+
+              <!-- Interactive NYC Coordinate Map Picker -->
+              <div class="coord-picker-wrap">
+                <div class="coord-picker-head">
+                  <span>Interactive NYC Coordinate Selector (Click or drag pin)</span>
+                  <span class="coord-badge" id="map-coord-badge">40.7233, -74.0030</span>
+                </div>
+                <canvas id="coord-map-canvas" width="520" height="220" aria-label="Interactive New York City five-borough coordinate map"></canvas>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field-group">
+                  <label for="latitude">Latitude (-90 to 90)</label>
+                  <input type="number" id="latitude" name="latitude" step="0.0001" min="-90" max="90" value="40.7233" required aria-describedby="latitude-err">
+                  <span id="latitude-err" class="field-error" role="alert"></span>
+                </div>
+                <div class="field-group">
+                  <label for="longitude">Longitude (-180 to 180)</label>
+                  <input type="number" id="longitude" name="longitude" step="0.0001" min="-180" max="180" value="-74.0030" required aria-describedby="longitude-err">
+                  <span id="longitude-err" class="field-error" role="alert"></span>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Section B: Pricing & Stay Mechanics -->
+            <fieldset class="form-fieldset">
+              <legend>02 · Nightly Pricing &amp; Stay Rules</legend>
+
+              <div class="field-group">
+                <div class="slider-header">
+                  <label for="price">Nightly Price ($ USD, &gt; 0)</label>
+                  <output id="price-output" for="price">$245 / night</output>
+                </div>
+                <div class="slider-input-pair">
+                  <input type="range" id="price-range" min="15" max="1000" step="5" value="245" aria-label="Nightly price slider">
+                  <input type="number" id="price" name="price" min="1" max="10000" step="1" value="245" required aria-describedby="price-err">
+                </div>
+                <span id="price-err" class="field-error" role="alert"></span>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field-group">
+                  <div class="slider-header">
+                    <label for="minimum_nights">Minimum Nights (1–365)</label>
+                    <output id="min-nights-output" for="minimum_nights">4 nights</output>
+                  </div>
+                  <input type="number" id="minimum_nights" name="minimum_nights" min="1" max="365" step="1" value="4" required aria-describedby="minimum_nights-err">
+                  <span id="minimum_nights-err" class="field-error" role="alert"></span>
+                </div>
+
+                <div class="field-group">
+                  <div class="slider-header">
+                    <label for="availability_365">Availability (0–365 days)</label>
+                    <output id="avail-output" for="availability_365">185 days</output>
+                  </div>
+                  <input type="number" id="availability_365" name="availability_365" min="0" max="365" step="1" value="185" required aria-describedby="availability_365-err">
+                  <span id="availability_365-err" class="field-error" role="alert"></span>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Section C: Host & Review Activity -->
+            <fieldset class="form-fieldset">
+              <legend>03 · Host Portfolio &amp; Demand Signals</legend>
+
+              <div class="field-row-3">
+                <div class="field-group">
+                  <label for="number_of_reviews">Total Reviews</label>
+                  <input type="number" id="number_of_reviews" name="number_of_reviews" min="0" step="1" value="42" required aria-describedby="number_of_reviews-err">
+                  <span id="number_of_reviews-err" class="field-error" role="alert"></span>
+                </div>
+
+                <div class="field-group">
+                  <label for="reviews_per_month">Reviews / Month</label>
+                  <input type="number" id="reviews_per_month" name="reviews_per_month" min="0" step="0.01" value="1.35" required aria-describedby="reviews_per_month-err">
+                  <span id="reviews_per_month-err" class="field-error" role="alert"></span>
+                </div>
+
+                <div class="field-group">
+                  <label for="calculated_host_listings_count">Host Listings</label>
+                  <input type="number" id="calculated_host_listings_count" name="calculated_host_listings_count" min="0" step="1" value="1" required aria-describedby="calculated_host_listings_count-err">
+                  <span id="calculated_host_listings_count-err" class="field-error" role="alert"></span>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="form-actions">
+              <button type="submit" id="predict-submit-btn" class="btn btn-primary btn-glow">
+                <span class="btn-spinner" aria-hidden="true" hidden></span>
+                <span>Run FastAPI Room Prediction</span>
+              </button>
+              <button type="button" id="inspect-json-btn" class="btn btn-secondary">
+                <span>Inspect API Payload</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Right: 3D Architectural Hologram + Output Diagnostics -->
+          <div class="studio-output-col">
+            <!-- 3D Architectural Cutaway Stage -->
+            <div class="hologram-panel glass-panel heavy-component">
+              <div class="hologram-head">
+                <div>
+                  <span class="dock-kicker">3D Architectural Interior Model</span>
+                  <strong id="hologram-title">Entire Home / Apartment Layout</strong>
+                </div>
+                <span class="mode-tag" id="inference-source-tag">Ready</span>
+              </div>
+
+              <div class="hologram-stage">
+                <canvas id="room-hologram-canvas" aria-label="Interactive 3D architectural floorplan reflecting predicted room type"></canvas>
+                <div class="hologram-hint">Drag to orbit 3D interior</div>
+              </div>
+            </div>
+
+            <!-- Prediction Result & Probability Distribution -->
+            <div class="prediction-card glass-panel" aria-live="polite">
+              <div class="prediction-hero">
+                <div class="prediction-thumb">
+                  <img id="result-photo" src="assets/images/room-entire-apt.jpg" alt="Predicted room archetype interior preview">
+                </div>
+                <div class="prediction-summary">
+                  <span class="result-kicker">Predicted Room Type</span>
+                  <h3 id="predicted-room-label">Entire home/apt</h3>
+                  <p id="predicted-room-desc">Private full-unit residence inferred from higher nightly pricing, full-home stay rules, and Manhattan spatial signature.</p>
+                </div>
+                <div class="confidence-ring-wrap" aria-label="Top prediction confidence">
+                  <svg class="confidence-ring" viewBox="0 0 100 100" role="img" aria-label="Confidence percentage ring">
+                    <circle class="ring-track" cx="50" cy="50" r="42"></circle>
+                    <circle class="ring-fill" id="confidence-ring-circle" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="42"></circle>
+                  </svg>
+                  <span class="ring-value" id="confidence-pct">84%</span>
+                </div>
+              </div>
+
+              <!-- Probability Bars -->
+              <div class="prob-bars" id="prob-bars-container">
+                <div class="prob-row" data-class="Entire home/apt">
+                  <div class="prob-meta">
+                    <span>Entire home/apt</span>
+                    <strong id="prob-val-entire">84.2%</strong>
+                  </div>
+                  <div class="prob-track"><div class="prob-fill fill-entire" id="prob-bar-entire" style="width: 84.2%"></div></div>
+                </div>
+                <div class="prob-row" data-class="Private room">
+                  <div class="prob-meta">
+                    <span>Private room</span>
+                    <strong id="prob-val-private">13.6%</strong>
+                  </div>
+                  <div class="prob-track"><div class="prob-fill fill-private" id="prob-bar-private" style="width: 13.6%"></div></div>
+                </div>
+                <div class="prob-row" data-class="Shared room">
+                  <div class="prob-meta">
+                    <span>Shared room</span>
+                    <strong id="prob-val-shared">2.2%</strong>
+                  </div>
+                  <div class="prob-track"><div class="prob-fill fill-shared" id="prob-bar-shared" style="width: 2.2%"></div></div>
+                </div>
+              </div>
+
+              <!-- Signal Breakdown -->
+              <div class="signal-chips" id="signal-chips">
+                <span class="signal-chip">Price Tier: Premium ($245)</span>
+                <span class="signal-chip">Borough: Manhattan</span>
+                <span class="signal-chip">Min Stay: 4 nights</span>
+              </div>
+            </div>
+
+            <!-- Recent Prediction History -->
+            <div class="history-panel glass-panel">
+              <div class="history-head">
+                <h4>Recent Inference Runs</h4>
+                <button type="button" id="clear-history-btn" class="text-btn">Clear</button>
+              </div>
+              <ul id="history-list" class="history-list" role="list">
+                <li class="history-empty">Run a prediction to compare listings side by side.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: BOROUGH ATLAS
+         ========================================================= -->
+    <section id="view-boroughs" class="app-view" aria-labelledby="boroughs-heading" hidden>
+      <div class="section-shell">
+        <div class="section-header">
+          <span class="section-kicker">Geospatial Market Intelligence</span>
+          <h2 id="boroughs-heading" tabindex="-1">The Five Boroughs of NYC RoomIntel</h2>
+          <p>Each borough carries a distinct pricing signature, stay-duration profile, and room-type mix learned by the model.</p>
+        </div>
+
+        <div class="borough-atlas-grid">
+          <article class="borough-card tilt-card">
+            <div class="borough-media">
+              <img src="assets/images/hero-manhattan-dusk.jpg" alt="Manhattan skyline at twilight over the East River" loading="lazy" decoding="async">
+              <span class="borough-tag">44.3% of Dataset</span>
+            </div>
+            <div class="borough-content">
+              <h3>Manhattan</h3>
+              <p>Highest median nightly rate ($195+) driven by Entire home/apt lofts in SoHo, Chelsea, Midtown, and Financial District.</p>
+              <div class="mix-bar" aria-label="Room type distribution: 61% Entire home, 36% Private room, 3% Shared room">
+                <span style="width: 61%" class="mix-entire" title="61% Entire home/apt"></span>
+                <span style="width: 36%" class="mix-private" title="36% Private room"></span>
+                <span style="width: 3%" class="mix-shared" title="3% Shared room"></span>
+              </div>
+              <div class="borough-foot">
+                <span>40.7831° N, -73.9712° W</span>
+                <button type="button" class="btn btn-secondary btn-sm" data-launch-borough="Manhattan">Test in Studio</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="borough-card tilt-card">
+            <div class="borough-media">
+              <img src="assets/images/borough-brooklyn.jpg" alt="Manhattan Bridge and Brooklyn waterfront illuminated at night" loading="lazy" decoding="async">
+              <span class="borough-tag">41.1% of Dataset</span>
+            </div>
+            <div class="borough-content">
+              <h3>Brooklyn</h3>
+              <p>Balanced split between brownstone Entire apartments and Private rooms across Williamsburg, Bedford-Stuyvesant, Bushwick, and Park Slope.</p>
+              <div class="mix-bar" aria-label="Room type distribution: 48% Entire home, 50% Private room, 2% Shared room">
+                <span style="width: 48%" class="mix-entire" title="48% Entire home/apt"></span>
+                <span style="width: 50%" class="mix-private" title="50% Private room"></span>
+                <span style="width: 2%" class="mix-shared" title="2% Shared room"></span>
+              </div>
+              <div class="borough-foot">
+                <span>40.6782° N, -73.9442° W</span>
+                <button type="button" class="btn btn-secondary btn-sm" data-launch-borough="Brooklyn">Test in Studio</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="borough-card tilt-card">
+            <div class="borough-media">
+              <img src="assets/images/borough-queens.jpg" alt="Long Island City Queens waterfront towers at dusk" loading="lazy" decoding="async">
+              <span class="borough-tag">11.6% of Dataset</span>
+            </div>
+            <div class="borough-content">
+              <h3>Queens</h3>
+              <p>Strong Private room density near transit hubs in Astoria, Long Island City, and Flushing, paired with high review velocity.</p>
+              <div class="mix-bar" aria-label="Room type distribution: 37% Entire home, 59% Private room, 4% Shared room">
+                <span style="width: 37%" class="mix-entire" title="37% Entire home/apt"></span>
+                <span style="width: 59%" class="mix-private" title="59% Private room"></span>
+                <span style="width: 4%" class="mix-shared" title="4% Shared room"></span>
+              </div>
+              <div class="borough-foot">
+                <span>40.7282° N, -73.7949° W</span>
+                <button type="button" class="btn btn-secondary btn-sm" data-launch-borough="Queens">Test in Studio</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="borough-card tilt-card">
+            <div class="borough-media">
+              <img src="assets/images/borough-bronx.jpg" alt="Bronx County architectural limestone facade" loading="lazy" decoding="async">
+              <span class="borough-tag">2.2% of Dataset</span>
+            </div>
+            <div class="borough-content">
+              <h3>Bronx</h3>
+              <p>Value-forward Private rooms (~60% share) with higher average availability across Mott Haven, Fordham, and Concourse.</p>
+              <div class="mix-bar" aria-label="Room type distribution: 35% Entire home, 60% Private room, 5% Shared room">
+                <span style="width: 35%" class="mix-entire" title="35% Entire home/apt"></span>
+                <span style="width: 60%" class="mix-private" title="60% Private room"></span>
+                <span style="width: 5%" class="mix-shared" title="5% Shared room"></span>
+              </div>
+              <div class="borough-foot">
+                <span>40.8448° N, -73.8648° W</span>
+                <button type="button" class="btn btn-secondary btn-sm" data-launch-borough="Bronx">Test in Studio</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="borough-card tilt-card">
+            <div class="borough-media">
+              <img src="assets/images/borough-staten.jpg" alt="Staten Island Ferry crossing New York Harbor toward Lower Manhattan" loading="lazy" decoding="async">
+              <span class="borough-tag">0.8% of Dataset</span>
+            </div>
+            <div class="borough-content">
+              <h3>Staten Island</h3>
+              <p>Residential Private suites and full single-family homes near St. George and Tompkinsville with lower host listing density.</p>
+              <div class="mix-bar" aria-label="Room type distribution: 47% Entire home, 51% Private room, 2% Shared room">
+                <span style="width: 47%" class="mix-entire" title="47% Entire home/apt"></span>
+                <span style="width: 51%" class="mix-private" title="51% Private room"></span>
+                <span style="width: 2%" class="mix-shared" title="2% Shared room"></span>
+              </div>
+              <div class="borough-foot">
+                <span>40.5795° N, -74.1502° W</span>
+                <button type="button" class="btn btn-secondary btn-sm" data-launch-borough="Staten Island">Test in Studio</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 4: ML PIPELINE & FASTAPI ARCHITECTURE
+         ========================================================= -->
+    <section id="view-architecture" class="app-view" aria-labelledby="arch-heading" hidden>
+      <div class="section-shell">
+        <div class="section-header">
+          <span class="section-kicker">End-to-End Engineering</span>
+          <h2 id="arch-heading" tabindex="-1">Scikit-Learn Pipeline &amp; FastAPI Service</h2>
+          <p>Zero training-serving skew: preprocessing and balanced Random Forest classification live inside a single serialized pipeline.</p>
+        </div>
+
+        <!-- Animated Pipeline Flow -->
+        <div class="pipeline-diagram">
+          <article class="pipe-node glass-panel">
+            <span class="pipe-step">Step 01</span>
+            <h3>Pydantic <code>Features</code></h3>
+            <p>10 validated fields enforced on <code>POST /predict</code> with latitude/longitude bounds, positive price, and minimum stay constraints.</p>
+          </article>
+
+          <div class="pipe-connector" aria-hidden="true"><span></span></div>
+
+          <article class="pipe-node glass-panel">
+            <span class="pipe-step">Step 02</span>
+            <h3><code>ColumnTransformer</code></h3>
+            <p><strong>8 Numeric:</strong> Median Imputer + StandardScaler.<br><strong>2 Categorical:</strong> Most-Frequent Imputer + OneHotEncoder (<code>handle_unknown='ignore'</code>).</p>
+          </article>
+
+          <div class="pipe-connector" aria-hidden="true"><span></span></div>
+
+          <article class="pipe-node glass-panel">
+            <span class="pipe-step">Step 03</span>
+            <h3><code>RandomForestClassifier</code></h3>
+            <p>Tuned via 3-fold <code>RandomizedSearchCV</code> optimizing macro-F1 with <code>class_weight="balanced"</code> for minority Shared Room recall.</p>
+          </article>
+
+          <div class="pipe-connector" aria-hidden="true"><span></span></div>
+
+          <article class="pipe-node glass-panel">
+            <span class="pipe-step">Step 04</span>
+            <h3><code>Model_Pipeline.pkl</code></h3>
+            <p>Returns <code>Predicted_room_type</code> and calibrated class probabilities directly to the 3D frontend.</p>
+          </article>
+        </div>
+
+        <div class="arch-cards-2">
+          <article class="glass-panel code-card">
+            <div class="code-card-head">
+              <h3>Run Backend Locally</h3>
+              <button type="button" class="copy-btn" data-copy-target="cmd-run">Copy</button>
+            </div>
+            <pre id="cmd-run"><code>pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+# In a second terminal, serve the frontend:
+python -m http.server 5500</code></pre>
+            <p class="code-note">Once running, open <code>http://127.0.0.1:5500</code> — the UI automatically connects to your FastAPI server at <code>http://127.0.0.1:8000</code>.</p>
+          </article>
+
+          <article class="glass-panel code-card">
+            <div class="code-card-head">
+              <h3>Project Artifacts &amp; Source</h3>
+              <a href="https://github.com/priyam-10/NYC-RoomIntel" target="_blank" rel="noopener noreferrer" class="text-link">Open GitHub →</a>
+            </div>
+            <ul class="artifact-links" role="list">
+              <li>
+                <span>Repository</span>
+                <a href="https://github.com/priyam-10/NYC-RoomIntel" target="_blank" rel="noopener noreferrer">github.com/priyam-10/NYC-RoomIntel</a>
+              </li>
+              <li>
+                <span>Model Pipeline</span>
+                <a href="https://github.com/priyam-10/NYC-RoomIntel/blob/main/model/Model_Pipeline.pkl" target="_blank" rel="noopener noreferrer">model/Model_Pipeline.pkl</a>
+              </li>
+              <li>
+                <span>Endpoints</span>
+                <code>GET /</code> · <code>POST /predict</code>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>NYC RoomIntel</strong>
+        <p>Interactive 3D Spatial Observatory &amp; FastAPI Room Classification Interface.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/priyam-10/NYC-RoomIntel" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a href="https://github.com/priyam-10/NYC-RoomIntel/blob/main/model/Model_Pipeline.pkl" target="_blank" rel="noopener noreferrer">Model_Pipeline.pkl</a>
+        <button type="button" class="text-btn" data-nav="studio">Open AI Studio</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Native Modal Dialog: API Connection & Settings -->
+  <dialog id="api-settings-dialog" class="app-dialog" aria-labelledby="api-dialog-title">
+    <div class="dialog-header">
+      <h2 id="api-dialog-title">FastAPI Connection &amp; Diagnostics</h2>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dialog-body">
+      <p class="dialog-lead">Connect to your local or deployed FastAPI server running <code>Model_Pipeline.pkl</code>, or use Local Demo Mode when the Python server is offline.</p>
+
+      <div class="field-group">
+        <label for="api-base-url">FastAPI Base URL</label>
+        <input type="url" id="api-base-url" value="http://127.0.0.1:8000" placeholder="http://127.0.0.1:8000">
+      </div>
+
+      <div class="dialog-status-box" id="dialog-health-box">
+        Checking <code>GET /</code> on FastAPI server…
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="test-api-btn" class="btn btn-primary">Test FastAPI Connection</button>
+        <button type="button" id="use-demo-btn" class="btn btn-secondary">Use Local Simulation Mode</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal Dialog: JSON Payload Inspector -->
+  <dialog id="json-dialog" class="app-dialog" aria-labelledby="json-dialog-title">
+    <div class="dialog-header">
+      <h2 id="json-dialog-title">FastAPI Request &amp; Response Inspector</h2>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dialog-body">
+      <div class="json-block">
+        <div class="json-head">
+          <span>POST /predict Request Body</span>
+          <button type="button" class="copy-btn" data-copy-target="json-req-pre">Copy</button>
+        </div>
+        <pre id="json-req-pre"><code>{}</code></pre>
+      </div>
+      <div class="json-block">
+        <div class="json-head">
+          <span>Response Payload</span>
+          <button type="button" class="copy-btn" data-copy-target="json-res-pre">Copy</button>
+        </div>
+        <pre id="json-res-pre"><code>{}</code></pre>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
