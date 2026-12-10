@@ -16,7 +16,7 @@ const VIEW_TITLES = {
 
 const state = {
   activeView: "overview",
-  apiBaseUrl: "http://127.0.0.1:8000",
+  apiBaseUrl: "https://nyc-roomintel.onrender.com",
   apiLive: false,
   forceDemo: false,
   modelClasses: ["Entire home/apt", "Private room", "Shared room"],
