@@ -307,6 +307,7 @@ export class SkylineStage {
 
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
     this.resizeObserver.observe(this.canvas);
+    this.handleResize();
     this.rafId = requestAnimationFrame(this.animate);
   }
 
@@ -939,7 +940,10 @@ export class SkylineStage {
     const width = this.canvas.clientWidth;
     const height = this.canvas.clientHeight;
     if (!width || !height) return;
-    this.camera.aspect = width / height;
+    const aspect = width / height;
+    this.camera.aspect = aspect;
+    // Widen FOV on narrow portrait phone screens so all 5 NYC boroughs fit cleanly
+    this.camera.fov = aspect < 0.9 ? Math.min(64, 40 / Math.max(aspect, 0.62)) : 40;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
     if (this.composer) {
@@ -1506,12 +1510,11 @@ export class RoomHologramStage {
     const width = this.canvas.clientWidth;
     const height = this.canvas.clientHeight;
     if (!width || !height) return;
-    this.camera.aspect = width / height;
+    const aspect = width / height;
+    this.camera.aspect = aspect;
+    this.camera.fov = aspect < 1.05 ? Math.min(50, 36 / Math.max(aspect, 0.72)) : 36;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
-    if (this.composer) {
-      this.composer.setSize(width, height);
-    }
   }
 
   animate = () => {
